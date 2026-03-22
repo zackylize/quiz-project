@@ -85,18 +85,18 @@ export default function Home() {
   const [screen, setScreen] = useState<Screen>("intro");
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<(PersonalityKey | null)[]>(Array(5).fill(null));
-  const [selectedOption, setSelectedOption] = useState<PersonalityKey | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  function handleOptionSelect(personality: PersonalityKey) {
-    setSelectedOption(personality);
+  function handleOptionSelect(index: number) {
+    setSelectedIndex(index);
   }
 
   function handleNext() {
-    if (selectedOption === null) return;
+    if (selectedIndex === null) return;
     const newAnswers = [...answers];
-    newAnswers[currentQuestion] = selectedOption;
+    newAnswers[currentQuestion] = questions[currentQuestion].options[selectedIndex].personality;
     setAnswers(newAnswers);
-    setSelectedOption(null);
+    setSelectedIndex(null);
 
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
@@ -120,8 +120,9 @@ export default function Home() {
     setScreen("intro");
     setCurrentQuestion(0);
     setAnswers(Array(5).fill(null));
-    setSelectedOption(null);
+    setSelectedIndex(null);
   }
+
 
   if (screen === "intro") {
     return (
@@ -193,13 +194,11 @@ export default function Home() {
 
           <div className="flex flex-col gap-3 mb-8">
             {q.options.map((opt, i) => {
-              const isSelected = selectedOption === opt.personality && answers[currentQuestion] === null
-                ? true
-                : selectedOption === opt.personality;
+              const isSelected = selectedIndex === i;
               return (
                 <button
                   key={i}
-                  onClick={() => handleOptionSelect(opt.personality)}
+                  onClick={() => handleOptionSelect(i)}
                   className="text-left px-4 py-3 rounded-xl border-2 transition-all text-sm leading-snug"
                   style={{
                     borderColor: isSelected ? "var(--accent)" : "#E8D5B7",
@@ -215,7 +214,7 @@ export default function Home() {
 
           <button
             onClick={handleNext}
-            disabled={selectedOption === null}
+            disabled={selectedIndex === null}
             className="w-full py-3 px-6 rounded-xl font-semibold text-white transition-opacity disabled:opacity-40"
             style={{ background: "var(--accent-dark)" }}
           >
